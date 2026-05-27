@@ -71,6 +71,7 @@ async function handleApi(path: string, request: Request, env: Env): Promise<Resp
   }
 
   if (path === '/api/trades') {
+    if (!env.DB) return Response.json({ trades: [], total: 0, db_missing: true });
     const url = new URL(request.url);
     const limit = parseInt(url.searchParams.get('limit') ?? '50');
     const offset = parseInt(url.searchParams.get('offset') ?? '0');
@@ -91,6 +92,7 @@ async function handleApi(path: string, request: Request, env: Env): Promise<Resp
   }
 
   if (path === '/api/pnl') {
+    if (!env.DB) return Response.json({ total_fills: 0, wins: 0, losses: 0, pending_resolution: 0, total_pl_usdc: 0, live_fills: 0, dry_run_fills: 0, db_missing: true });
     const result = await env.DB.prepare(
       `SELECT
          COUNT(*) as total_fills,
@@ -106,6 +108,10 @@ async function handleApi(path: string, request: Request, env: Env): Promise<Resp
   }
 
   if (path === '/api/events') {
+    if (!env.DB) {
+      // DB not configured - read what we have from KV only
+      return Response.json({ events: [], db_missing: true });
+    }
     const { results } = await env.DB.prepare(
       `SELECT condition_id, question, resolution_status FROM polymarket_events`
     ).all<{ condition_id: string; question: string; resolution_status: string }>();
@@ -125,6 +131,7 @@ async function handleApi(path: string, request: Request, env: Env): Promise<Resp
   }
 
   if (path === '/api/performance') {
+    if (!env.DB) return Response.json({ logs: [], db_missing: true });
     const url = new URL(request.url);
     const limit = parseInt(url.searchParams.get('limit') ?? '100');
     const { results } = await env.DB.prepare(
@@ -169,15 +176,19 @@ async function getStatus(env: Env): Promise<BotStatus> {
     }
   }
 
-  const eventsCount = await env.DB.prepare('SELECT COUNT(*) as n FROM polymarket_events')
-    .first<{ n: number }>();
+  let eventsTracked = 0;
+  if (env.DB) {
+    const eventsCount = await env.DB.prepare('SELECT COUNT(*) as n FROM polymarket_events')
+      .first<{ n: number }>();
+    eventsTracked = eventsCount?.n ?? 0;
+  }
 
   return {
     mode,
     has_credentials: hasCredentials,
     watcher_health: watcherHealth,
     last_heartbeat: lastHeartbeat,
-    events_tracked: eventsCount?.n ?? 0,
+    events_tracked: eventsTracked,
   };
 }
 

@@ -26,13 +26,16 @@ binding = "WEATHER_STATE"
 id = "dba9b27cb0bb44ddbaa720bcc153ce83"
 
 # ── D1 ───────────────────────────────────────────────────────────────────────
-
-[[d1_databases]]
-binding = "DB"
-database_name = "o9zqtla-trades"
-# Run this to create the database:  wrangler d1 create o9zqtla-trades --remote
-# Then paste the database_id from the output here.
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+# Trade persistence is optional for the initial deploy.
+# To enable trade logging and P/L tracking, follow SETUP.md steps 1-2:
+#   1. wrangler d1 create o9zqtla-trades --remote
+#   2. wrangler d1 execute o9zqtla-trades --file schema.sql --remote
+# Then uncomment the block below and paste your database_id:
+#
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "o9zqtla-trades"
+# database_id = "YOUR_D1_DATABASE_ID_HERE"
 
 # ── Scheduled Workers ─────────────────────────────────────────────────────────
 

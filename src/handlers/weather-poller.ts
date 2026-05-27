@@ -72,21 +72,24 @@ export async function pollWeather(env: Env): Promise<void> {
       const data = await fetchOpenMeteo(mapping.lat, mapping.lon);
       const { probability, forecast_value } = calcProbability(data, mapping.variable, mapping.threshold);
 
-      // Ensure the event row exists in D1
-      await env.DB.prepare(
-        `INSERT OR IGNORE INTO polymarket_events (condition_id, question, token_ids)
-         VALUES (?, ?, ?)`
-      )
-        .bind(mapping.condition_id, mapping.question, JSON.stringify(['TOKEN_YES', 'TOKEN_NO']))
-        .run();
+      // Persist to D1 if available (optional - see SETUP.md to enable)
+      if (env.DB) {
+        // Ensure the event row exists in D1
+        await env.DB.prepare(
+          `INSERT OR IGNORE INTO polymarket_events (condition_id, question, token_ids)
+           VALUES (?, ?, ?)`
+        )
+          .bind(mapping.condition_id, mapping.question, JSON.stringify(['TOKEN_YES', 'TOKEN_NO']))
+          .run();
 
-      // Write snapshot to D1 for backtesting
-      await env.DB.prepare(
-        `INSERT INTO weather_event_data (condition_id, source, forecast_value, probability)
-         VALUES (?, 'open-meteo', ?, ?)`
-      )
-        .bind(mapping.condition_id, forecast_value, probability)
-        .run();
+        // Write snapshot to D1 for backtesting
+        await env.DB.prepare(
+          `INSERT INTO weather_event_data (condition_id, source, forecast_value, probability)
+           VALUES (?, 'open-meteo', ?, ?)`
+        )
+          .bind(mapping.condition_id, forecast_value, probability)
+          .run();
+      }
 
       // Write latest to KV for hot-path reads by TradingEngine DO
       const state = {

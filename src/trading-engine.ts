@@ -33,6 +33,9 @@ export class TradingEngine {
     }
 
     if (url.pathname === '/stats' && request.method === 'GET') {
+      if (!this.env.DB) {
+        return Response.json({ fills_today: 0, mode: this.mode, db_missing: true });
+      }
       const today = new Date().toISOString().slice(0, 10);
       const result = await this.env.DB.prepare(
         `SELECT COUNT(*) as total_fills FROM actual_trades
@@ -78,6 +81,12 @@ export class TradingEngine {
     // Only trade if edge covers taker fee with margin
     if (Math.abs(edge) <= TAKER_FEE + 0.005) {
       await this.logHotPath(update.condition_id, eventReceived, null, null, null, null, 'edge_miss');
+      return;
+    }
+
+    // No DB = no trade logging; skip execution but alert
+    if (!this.env.DB) {
+      console.warn('[trading-engine] DB not configured - edge detected but cannot log intent. See SETUP.md.');
       return;
     }
 
@@ -235,6 +244,7 @@ export class TradingEngine {
     latencyTotal: number | null,
     step: string
   ): Promise<void> {
+    if (!this.env.DB) return; // No DB configured yet - skip hot-path logging
     await this.env.DB.prepare(
       `INSERT INTO hot_path_log
        (condition_id, event_received_at, intent_written_at, order_attempted_at,

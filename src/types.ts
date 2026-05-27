@@ -1,7 +1,7 @@
 export interface Env {
   POLYMARKET_WATCHER: DurableObjectNamespace;
   TRADING_ENGINE: DurableObjectNamespace;
-  DB: D1Database;
+  DB?: D1Database; // Optional until operator creates D1 database (see SETUP.md)
   WEATHER_STATE: KVNamespace;
   // Customer-supplied secrets (optional until live trading enabled)
   POLYMARKET_API_KEY?: string;

@@ -25,8 +25,8 @@ async function fetchMarket(conditionId: string, apiKey: string): Promise<Polymar
 }
 
 export async function checkSettlements(env: Env): Promise<void> {
-  if (!env.POLYMARKET_API_KEY) {
-    // No credentials: nothing to settle
+  if (!env.POLYMARKET_API_KEY || !env.DB) {
+    // No credentials or no D1 database: nothing to settle
     return;
   }
 
