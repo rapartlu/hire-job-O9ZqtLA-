@@ -1,0 +1,53 @@
+name = "hire-job-o9zqtla"
+main = "src/index.ts"
+compatibility_date = "2024-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+# ── Durable Objects ──────────────────────────────────────────────────────────
+
+[[durable_objects.bindings]]
+name = "POLYMARKET_WATCHER"
+class_name = "PolymarketWatcher"
+
+[[durable_objects.bindings]]
+name = "TRADING_ENGINE"
+class_name = "TradingEngine"
+
+[[migrations]]
+tag = "v1"
+new_classes = ["PolymarketWatcher", "TradingEngine"]
+
+# ── KV ───────────────────────────────────────────────────────────────────────
+
+[[kv_namespaces]]
+binding = "WEATHER_STATE"
+# Created: wrangler kv:namespace create WEATHER_STATE
+# Replace with your namespace ID after running: wrangler kv namespace create WEATHER_STATE
+id = "dba9b27cb0bb44ddbaa720bcc153ce83"
+
+# ── D1 ───────────────────────────────────────────────────────────────────────
+
+[[d1_databases]]
+binding = "DB"
+database_name = "o9zqtla-trades"
+# Run this to create the database:  wrangler d1 create o9zqtla-trades --remote
+# Then paste the database_id from the output here.
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
+# ── Scheduled Workers ─────────────────────────────────────────────────────────
+
+[triggers]
+crons = ["*/5 * * * *", "*/30 * * * *"]
+
+# ── Secrets (set via: wrangler secret put <NAME>) ─────────────────────────────
+# Required for dashboard access:
+#   ADMIN_PASSWORD_HASH  - SHA-256 hex of your chosen admin password
+#   JWT_SECRET           - random 32-byte hex string for cookie signing
+#
+# Required for live trading (optional for dry-run):
+#   POLYMARKET_API_KEY   - Polymarket CLOB API key
+#   POLYMARKET_WALLET    - Your Polymarket wallet address
+#
+# Optional (for Telegram trade alerts):
+#   TELEGRAM_BOT_TOKEN   - @BotFather token
+#   TELEGRAM_CHAT_ID     - your chat or group ID
